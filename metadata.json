@@ -1,0 +1,5 @@
+{
+  "name": "n8n Chat Interface",
+  "description": "A flexible chat interface that sends text and images to an n8n webhook and listens to Firestore for dynamic UI responses.",
+  "requestFramePermissions": []
+}

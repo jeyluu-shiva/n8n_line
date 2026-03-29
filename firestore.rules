@@ -1,0 +1,47 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // ===============================================================
+    // Assumed Data Model
+    // ===============================================================
+    // Collection: users/{userId}/messages
+    // Document ID: auto-generated
+    // Fields:
+    //   - text: string (optional)
+    //   - sender: string ('user' or 'n8n')
+    //   - type: string ('text', 'button', 'form')
+    //   - createdAt: timestamp
+    //   - buttons: list (optional)
+    //   - formFields: list (optional)
+    // ===============================================================
+
+    // Helper Functions
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+    function hasRequiredFields(fields) {
+      return request.resource.data.keys().hasAll(fields);
+    }
+    function isValidMessage(data) {
+      return hasRequiredFields(['sender', 'type', 'createdAt']) &&
+             data.sender in ['user', 'n8n'] &&
+             data.type in ['text', 'button', 'form'] &&
+             (!('text' in data) || data.text is string) &&
+             data.createdAt is timestamp;
+    }
+
+    match /users/{userId} {
+      allow read, write: if isOwner(userId);
+      
+      match /messages/{messageId} {
+        allow read: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidMessage(request.resource.data);
+        allow update: if isOwner(userId) && isValidMessage(request.resource.data);
+        allow delete: if isOwner(userId);
+      }
+    }
+  }
+}

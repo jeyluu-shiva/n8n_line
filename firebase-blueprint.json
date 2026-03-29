@@ -1,0 +1,45 @@
+{
+  "entities": {
+    "Message": {
+      "title": "Message",
+      "description": "A message in the chat interface, either from the user or n8n.",
+      "type": "object",
+      "properties": {
+        "text": { "type": "string", "description": "The text content of the message." },
+        "sender": { "type": "string", "enum": ["user", "n8n"], "description": "Who sent the message." },
+        "type": { "type": "string", "enum": ["text", "button", "form"], "description": "The type of message UI to render." },
+        "createdAt": { "type": "timestamp", "description": "When the message was created." },
+        "buttons": {
+          "type": "array",
+          "description": "Optional buttons for 'button' type messages.",
+          "items": {
+            "type": "object",
+            "properties": {
+              "label": { "type": "string" },
+              "payload": { "type": "string" }
+            }
+          }
+        },
+        "formFields": {
+          "type": "array",
+          "description": "Optional form fields for 'form' type messages.",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": { "type": "string" },
+              "label": { "type": "string" },
+              "type": { "type": "string" }
+            }
+          }
+        }
+      },
+      "required": ["sender", "type", "createdAt"]
+    }
+  },
+  "firestore": {
+    "users/{userId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/Message" },
+      "description": "Messages for a specific user."
+    }
+  }
+}
